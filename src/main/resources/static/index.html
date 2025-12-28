@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Student Management System</title>
+
+	<style>
+	    body {
+	        margin: 0;
+	        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+	        background: linear-gradient(135deg, #89f7fe 0%, #66a6ff 100%);
+	        min-height: 100vh;
+	    }
+
+	    .container {
+	        width: 850px;
+	        margin: 60px auto;
+	        background: #ffffffdd; /* slightly transparent for effect */
+	        padding: 35px;
+	        border-radius: 12px;
+	        border-top: 6px solid #0056b3;
+	        box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+	        backdrop-filter: blur(10px);
+	    }
+
+	    h2 {
+	        text-align: center;
+	        color: #222;
+	        margin-bottom: 30px;
+	        font-weight: 600;
+	    }
+
+	    .form-box {
+	        display: flex;
+	        gap: 12px;
+	        margin-bottom: 25px;
+	    }
+
+	    input {
+	        flex: 1;
+	        padding: 10px;
+	        border-radius: 6px;
+	        border: 1px solid #ccc;
+	        font-size: 14px;
+	        transition: all 0.3s ease;
+	    }
+
+	    input:focus {
+	        border-color: #007bff;
+	        box-shadow: 0 0 5px rgba(0,123,255,0.4);
+	        outline: none;
+	    }
+
+	    button {
+	        padding: 10px 16px;
+	        border: none;
+	        border-radius: 6px;
+	        cursor: pointer;
+	        font-size: 14px;
+	        transition: all 0.3s ease;
+	    }
+
+	    .add-btn {
+	        background-color: #007bff;
+	        color: white;
+	    }
+
+	    .add-btn:hover {
+	        background-color: #0056b3;
+	    }
+
+	    .update-btn {
+	        background-color: #6c757d;
+	        color: white;
+	    }
+
+	    .update-btn:hover {
+	        background-color: #495057;
+	    }
+
+	    .delete-btn {
+	        background-color: #dc3545;
+	        color: white;
+	    }
+
+	    .delete-btn:hover {
+	        background-color: #a71d2a;
+	    }
+
+	    table {
+	        width: 100%;
+	        border-collapse: collapse;
+	        margin-top: 15px;
+	    }
+
+	    th {
+	        background-color: #f1f3f6;
+	        color: #333;
+	        padding: 12px;
+	        border-bottom: 2px solid #ccc;
+	        font-weight: 500;
+	    }
+
+	    td {
+	        padding: 12px;
+	        text-align: center;
+	        border-bottom: 1px solid #ddd;
+	    }
+
+	    tr:hover {
+	        background-color: #f9f9f9;
+	    }
+
+	    .footer {
+	        text-align: center;
+	        margin-top: 20px;
+	        color: #555;
+	        font-size: 13px;
+	    }
+	</style>
+
+</head>
+
+<body>
+
+<div class="container">
+    <h2>Student Management System</h2>
+
+    <div class="form-box">
+        <input type="hidden" id="id">
+        <input type="text" id="name" placeholder="Student Name">
+        <input type="text" id="course" placeholder="Course">
+        <button class="add-btn" onclick="addStudent()">Add</button>
+        <button class="update-btn" onclick="updateStudent()">Update</button>
+    </div>
+
+    <table>
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Name</th>
+                <th>Course</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+        <tbody id="studentTable"></tbody>
+    </table>
+
+    <div class="footer">
+        Student CRUD Application using Spring Boot
+    </div>
+</div>
+
+<script>
+const baseUrl = "http://localhost:8082/students";
+
+function loadStudents() {
+    fetch(baseUrl)
+    .then(res => res.json())
+    .then(data => {
+        let table = document.getElementById("studentTable");
+        table.innerHTML = "";
+        data.forEach(s => {
+            table.innerHTML += `
+                <tr>
+                    <td>${s.id}</td>
+                    <td>${s.name}</td>
+                    <td>${s.course}</td>
+                    <td>
+                        <button class="update-btn" onclick="editStudent(${s.id}, '${s.name}', '${s.course}')">Edit</button>
+                        <button class="delete-btn" onclick="deleteStudent(${s.id})">Delete</button>
+                    </td>
+                </tr>
+            `;
+        });
+    });
+}
+
+function addStudent() {
+    fetch(baseUrl, {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({
+            name: document.getElementById("name").value,
+            course: document.getElementById("course").value
+        })
+    }).then(() => {
+        clearForm();
+        loadStudents();
+    });
+}
+
+function editStudent(id, name, course) {
+    document.getElementById("id").value = id;
+    document.getElementById("name").value = name;
+    document.getElementById("course").value = course;
+}
+
+function updateStudent() {
+    let id = document.getElementById("id").value;
+    fetch(baseUrl + "/" + id, {
+        method: "PUT",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({
+            name: document.getElementById("name").value,
+            course: document.getElementById("course").value
+        })
+    }).then(() => {
+        clearForm();
+        loadStudents();
+    });
+}
+
+function deleteStudent(id) {
+    fetch(baseUrl + "/" + id, { method: "DELETE" })
+    .then(() => loadStudents());
+}
+
+function clearForm() {
+    document.getElementById("id").value = "";
+    document.getElementById("name").value = "";
+    document.getElementById("course").value = "";
+}
+
+loadStudents();
+</script>
+
+</body>
+</html>
